@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "ClearLink"
+  },
+  "extDesc": {
+    "message": "Links limpos: remove rastreamento (utm, fbclid, si…) e códigos de indicação ao copiar e na barra de endereço."
+  },
+  "menuCopyClean": {
+    "message": "Copiar link limpo"
+  }
+}

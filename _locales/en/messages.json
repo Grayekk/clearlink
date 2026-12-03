@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "ClearLink"
+  },
+  "extDesc": {
+    "message": "Clean links in your clipboard: strips tracking parameters (utm, fbclid, si…) and referral codes on copy and in the address bar."
+  },
+  "menuCopyClean": {
+    "message": "Copy clean link"
+  }
+}

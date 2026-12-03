@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "ClearLink"
+  },
+  "extDesc": {
+    "message": "Saubere Links: entfernt Tracking-Parameter (utm, fbclid, si…) und Empfehlungscodes beim Kopieren und in der Adressleiste."
+  },
+  "menuCopyClean": {
+    "message": "Sauberen Link kopieren"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "ClearLink"
+  },
+  "extDesc": {
+    "message": "Czyste linki w schowku: usuwa śledzące parametry (utm, fbclid, si…) i reflinki przy kopiowaniu i w pasku adresu."
+  },
+  "menuCopyClean": {
+    "message": "Kopiuj czysty link"
+  }
+}

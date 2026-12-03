@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "ClearLink"
+  },
+  "extDesc": {
+    "message": "Liens propres : retire le pistage (utm, fbclid, si…) et les codes de parrainage à la copie et dans la barre d’adresse."
+  },
+  "menuCopyClean": {
+    "message": "Copier le lien propre"
+  }
+}
