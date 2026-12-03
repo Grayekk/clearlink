@@ -10,6 +10,11 @@ Wszystkie ważniejsze zmiany w ClearLink. Format oparty na [Keep a Changelog](ht
 
 ## [Nieopublikowane]
 
+## [1.1] – 2026-12-03
+
+### Naprawiono
+- **Amazon:** linki ze strony głównej i z reklam sponsorowanych zostawały z `ie=UTF8`, `sloctc` i `sp_csd`. Teraz te parametry znikają, razem z `spLa`, `sp_cr`, `dchild`, `qsid`, `sres`, `cv_ct_cx`, `aaxitk`, `hsa_cr_id` i `pd_rd_plhdr`.
+
 ## [1.0] – 2026-12-03
 
 Pierwsza wersja.
@@ -31,5 +36,6 @@ Pierwsza wersja.
 - **„Coś nie działa? Zgłoś problem”** – formularz na GitHubie z wpisaną wersją, przeglądarką i linkiem z pola testowego.
 - Testy funkcji czyszczącej (`node --test`).
 
-[Nieopublikowane]: https://github.com/Grayekk/clearlink/compare/v1.0...HEAD
+[Nieopublikowane]: https://github.com/Grayekk/clearlink/compare/v1.1...HEAD
+[1.1]: https://github.com/Grayekk/clearlink/compare/v1.0...v1.1
 [1.0]: https://github.com/Grayekk/clearlink/releases/tag/v1.0

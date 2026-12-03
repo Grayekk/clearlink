@@ -43,6 +43,15 @@ test('Amazon: /ref= w ścieżce wyszukiwania znika, k zostaje', () =>
   eq('https://www.amazon.com/s/ref=nb_sb_noss?k=kabel&crid=1', 'https://www.amazon.com/s?k=kabel'));
 test('Amazon: th i psc domyślnie zostają', () =>
   eq('https://www.amazon.pl/dp/B0CB6Y5Q8W?th=1&psc=1&qid=5', 'https://www.amazon.pl/dp/B0CB6Y5Q8W?th=1&psc=1'));
+test('Amazon ze strony głównej / sponsorowany: ie, sloctc, sp_csd znikają, psc domyślnie zostaje', () => {
+  const u = 'https://www.amazon.pl/dp/B0CXPLHNVF?ie=UTF8&sloctc=1&sp_csd=d2lkZ2V0TmFtZT1zcF9ob21lcGFnZV9ibGVuZGVk&psc=1';
+  eq(u, 'https://www.amazon.pl/dp/B0CXPLHNVF?psc=1');
+  eq(u, 'https://www.amazon.pl/dp/B0CXPLHNVF', { amazonVariants: true });
+});
+test('Amazon: dchild, qsid, sres, spLa', () =>
+  eq('https://www.amazon.de/dp/B0CXPLHNVF?dchild=1&qsid=1&sres=2&spLa=abc', 'https://www.amazon.de/dp/B0CXPLHNVF'));
+test('Amazon: s (sortowanie wyszukiwania) zostaje', () =>
+  eq('https://www.amazon.pl/s?k=kabel&s=price-asc-rank&ie=UTF8', 'https://www.amazon.pl/s?k=kabel&s=price-asc-rank'));
 test('Amazon: th i psc znikają przy włączonej opcji', () =>
   eq('https://www.amazon.pl/dp/B0CB6Y5Q8W?th=1&psc=1', 'https://www.amazon.pl/dp/B0CB6Y5Q8W', { amazonVariants: true }));
 test('AliExpress: usuwa spm, scm, algo_*, pdp_*', () =>
