@@ -34,21 +34,29 @@
     return [...new Set(list)].filter((n) => !(skipProtected && prot.has(n)));
   }
 
-  function paramRule(id, params, requestDomains, excluded, priority) {
-    if (!params.length) return null;
-    const condition = {
-      regexFilter: '^https?://[^?#]*\\?(?:[^#]*&)?(?:' + params.map(esc).join('|') + ')=',
-      isUrlFilterCaseSensitive: true,
-      resourceTypes: ['main_frame'],
-      excludedRequestDomains: excluded
-    };
-    if (requestDomains) condition.requestDomains = requestDomains;
-    return {
-      id,
-      priority,
-      action: { type: 'redirect', redirect: { transform: { queryTransform: { removeParams: params } } } },
-      condition
-    };
+  // Przeglądarka ogranicza wyrażenie regularne do 2 KB pamięci po kompilacji, więc długą listę
+  // dzielimy na kawałki: każda reguła pasuje po kilku nazwach, ale usuwa CAŁĄ listę parametrów.
+  // Dopasowanie gwarantuje, że coś zostanie usunięte – przekierowanie nigdy nie wskazuje na ten sam adres.
+  const CHUNK = 6;
+  function paramRules(params, requestDomains, excluded, priority) {
+    const out = [];
+    for (let i = 0; i < params.length; i += CHUNK) {
+      const part = params.slice(i, i + CHUNK);
+      const condition = {
+        regexFilter: '^https?://[^?#]*\\?(?:[^#]*&)?(?:' + part.map(esc).join('|') + ')=',
+        isUrlFilterCaseSensitive: true,
+        resourceTypes: ['main_frame'],
+        excludedRequestDomains: excluded
+      };
+      if (requestDomains) condition.requestDomains = requestDomains;
+      out.push({
+        id: 0,
+        priority,
+        action: { type: 'redirect', redirect: { transform: { queryTransform: { removeParams: params } } } },
+        condition
+      });
+    }
+    return out;
   }
 
   function regexRule(id, regexFilter, regexSubstitution, requestDomains, excluded, priority) {
@@ -67,7 +75,7 @@
       ...(Array.isArray(s.exceptions) ? s.exceptions : []).map((d) => String(d).toLowerCase().replace(/^www\./, '')).filter(Boolean)])];
     const out = [];
     let id = 1;
-    const push = (r) => { if (r) { r.id = id++; out.push(r); } };
+    const push = (r) => { for (const x of [].concat(r || [])) { x.id = id++; out.push(x); } };
 
     // Amazon: najpierw ścieżka (wyższy priorytet), potem parametry w kolejnym przejściu
     const amazon = RULES.sites.find((r) => r.amazon);
@@ -84,17 +92,17 @@
     }
 
     // ogólne – wszędzie
-    push(paramRule(0, names(RULES.global, true), null, excluded, 1));
-    if (s.referrals) push(paramRule(0, names(RULES.referral.global, true), null, excluded, 1));
+    push(paramRules(names(RULES.global, true), null, excluded, 1));
+    if (s.referrals) push(paramRules(names(RULES.referral.global, true), null, excluded, 1));
 
     // per strona
     for (const site of RULES.sites) {
       const list = names(site, false);
       if (site.amazon && s.amazonVariants) list.push(...RULES.amazonVariants);
-      push(paramRule(0, list, expandDomains(site.domains), excluded, 1));
+      push(paramRules(list, expandDomains(site.domains), excluded, 1));
     }
     if (s.referrals) {
-      for (const site of RULES.referral.sites) push(paramRule(0, names(site, false), expandDomains(site.domains), excluded, 1));
+      for (const site of RULES.referral.sites) push(paramRules(names(site, false), expandDomains(site.domains), excluded, 1));
     }
     return out;
   }
