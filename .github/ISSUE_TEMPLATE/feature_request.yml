@@ -1,0 +1,33 @@
+name: 💡 Pomysł albo nowa reguła
+description: Dodaj regułę dla strony, której linki nie są czyszczone, albo zaproponuj nową funkcję.
+title: "[Pomysł] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Czego dotyczy?
+      options:
+        - Dodaj regułę dla strony…
+        - Nowa funkcja / opcja
+        - Inne
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Strona (jeśli to nowa reguła)
+      placeholder: np. sklep.example.com
+  - type: textarea
+    id: example
+    attributes:
+      label: Przykładowy link i jego czysta wersja
+      description: Jakie parametry są śmieciami? Zamień prywatne dane na „xxx”.
+      placeholder: |
+        Przed: https://sklep.example.com/p/123?track=abc&src=share
+        Po:    https://sklep.example.com/p/123
+  - type: textarea
+    id: idea
+    attributes:
+      label: Opis
+      description: Opisz, co chcesz móc zrobić i dlaczego.

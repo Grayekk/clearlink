@@ -1,0 +1,72 @@
+# Gdy zmieni się wersja w manifest.json, automatycznie powstaje nowe wydanie (Release)
+# z gotową paczką .zip do zainstalowania w przeglądarce.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [manifest.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Odczytaj wersję z manifest.json
+        id: v
+        run: echo "version=$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Sprawdź, czy wydanie już istnieje
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Testy funkcji czyszczącej
+        if: steps.exists.outputs.skip == 'false'
+        run: node --test test/clean.test.js
+
+      - name: Spakuj wtyczkę
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          zip -r "clearlink-v${{ steps.v.outputs.version }}.zip" \
+            manifest.json *.js *.html *.css icons _locales
+
+      - name: Wyciągnij opis wersji z CHANGELOG.md
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          # sekcja od "## [X.Y]" do następnego nagłówka "## [" (bez linków na końcu pliku)
+          awk -v v="${{ steps.v.outputs.version }}" '
+            /^## \[/ { inside = (index($0, "## [" v "]") == 1); next }
+            /^\[[^]]+\]: http/ { next }
+            inside { print }
+          ' CHANGELOG.md > notes.md || true
+          if grep -q '[^[:space:]]' notes.md 2>/dev/null; then
+            echo "Opis wydania wzięty z CHANGELOG.md"
+          else
+            echo "::warning::Brak sekcji [${{ steps.v.outputs.version }}] w CHANGELOG.md – opis zostanie wygenerowany z commitów"
+            rm -f notes.md
+          fi
+
+      - name: Utwórz wydanie
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f notes.md ]; then NOTES=(--notes-file notes.md); else NOTES=(--generate-notes); fi
+          gh release create "v${{ steps.v.outputs.version }}" \
+            "clearlink-v${{ steps.v.outputs.version }}.zip" \
+            --title "ClearLink v${{ steps.v.outputs.version }}" \
+            "${NOTES[@]}"
