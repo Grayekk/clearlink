@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>ClearLink</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1><img src="icons/icon48.png" alt="">ClearLink <span id="ver" class="ver"></span> <button type="button" class="upd-status" id="updStatus" hidden></button></h1>
+    <div class="search-wrap"><input type="search" id="search" placeholder="Szukaj ustawienia… (np. amazon, reflinki, schowek)" autocomplete="off" aria-label="Szukaj ustawienia"></div>
+    <span class="hdr-right">
+      <span class="saved" id="saved" role="status" aria-live="polite"></span>
+      <button type="button" class="open-btn" id="openFull" title="Otwiera wszystkie ustawienia wtyczki w nowej karcie przeglądarki">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+        Pełne ustawienia
+      </button>
+    </span>
+  </header>
+  <div class="update-bar" id="updateBar" hidden role="region" aria-label="Dostępna nowa wersja">
+    <span class="upd-title"><span>Dostępna nowa wersja</span> <b id="updVer"></b></span>
+    <span class="upd-links">
+      <a class="primary" id="updZip" href="#" target="_blank" rel="noopener">Pobierz</a>
+      <a id="updPage" href="#" target="_blank" rel="noopener">Co nowego</a>
+      <button type="button" id="updExt">Strona rozszerzeń</button>
+    </span>
+    <small>Rozpakuj paczkę do folderu, z którego wgrana jest wtyczka (podmień pliki). Wtyczka przeładuje się sama w ciągu pół minuty, a ustawienia zostaną zachowane.</small>
+  </div>
+  <p class="full-intro">Wszystkie ustawienia wtyczki w jednym miejscu. Zmiany zapisują się od razu i działają na otwartych kartach – nie trzeba nic odświeżać.</p>
+
+  <div class="layout">
+  <nav id="nav" aria-label="Sekcje ustawień"></nav>
+  <main id="sections">
+
+  <div class="section" id="sec-main">
+    <h2>Ogólne</h2>
+    <div class="hero" id="hero">
+      <label class="hero-top">
+        <span class="hero-txt"><b>ClearLink włączony</b>
+          <small>Czyści linki przy kopiowaniu i otwieraniu stron</small></span>
+        <input type="checkbox" id="enabled" class="big">
+      </label>
+      <div class="counter" id="counter" aria-live="polite"></div>
+    </div>
+
+    <div class="site-box popup-only" id="siteBox" hidden>
+      <div class="site-line"><span class="site-lbl">Ta strona:</span> <b class="site-host" id="siteHost"></b></div>
+      <button type="button" class="btn small" id="siteToggle" aria-pressed="false">Wyłącz na tej stronie</button>
+      <div class="site-note" id="siteNote"></div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-where">
+    <h2>Gdzie czyścić</h2>
+    <label class="row">
+      <span>Kopiowanie zaznaczonego tekstu
+        <small>Ctrl+C i „Kopiuj” – linki w zaznaczeniu trafiają do schowka bez śmieci</small></span>
+      <input type="checkbox" id="copyClean">
+    </label>
+    <label class="row">
+      <span>Przyciski „Udostępnij → Kopiuj link”
+        <small>Przyciski na stronach, które same wpisują link do schowka (YouTube, Spotify, Instagram…)</small></span>
+      <input type="checkbox" id="shareClean">
+    </label>
+    <label class="row">
+      <span>Pasek adresu
+        <small>Otwierane strony od razu tracą parametry śledzące (np. ?utm_source=…)</small></span>
+      <input type="checkbox" id="addressBar">
+    </label>
+    <label class="row">
+      <span>Linki na stronie (prawy przycisk)
+        <small>„Kopiuj adres linku” daje od razu czysty adres</small></span>
+      <input type="checkbox" id="pageLinks">
+    </label>
+    <div class="ch-hint full-only">Na każdym linku i na stronie masz też w menu prawego przycisku polecenie „Kopiuj czysty link”.</div>
+  </div>
+
+  <div class="section" id="sec-rules">
+    <h2>Reguły</h2>
+    <label class="row">
+      <span>Usuwaj reflinki
+        <small>Kody polecające i afiliacyjne (np. tag= na Amazonie). Polecający nie dostanie wtedy prowizji od Twojego zakupu.</small></span>
+      <input type="checkbox" id="referrals">
+    </label>
+    <label class="row full-only">
+      <span>Usuwaj wybór wariantu na Amazonie
+        <small>Parametry th i psc (rozmiar, kolor). Domyślnie zostają, żeby link prowadził do tego samego wariantu.</small></span>
+      <input type="checkbox" id="amazonVariants">
+    </label>
+    <label class="row full-only">
+      <span>Skracaj linki YouTube
+        <small>youtube.com/watch?v=… → youtu.be/… (czas t= zostaje)</small></span>
+      <input type="checkbox" id="ytShorten">
+    </label>
+    <details class="grp full-only" id="siteList">
+      <summary><span>Strony z własnymi regułami</span><span class="chev" aria-hidden="true">›</span></summary>
+      <div class="grp-body">
+        <div class="ch-hint">Oprócz nich na każdej stronie znikają m.in. utm_*, fbclid, gclid, msclkid i igshid. Parametry potrzebne do działania strony (np. v, t, list, q, page, token) zostają zawsze.</div>
+        <div class="chips" id="siteChips"></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="section" id="sec-test">
+    <h2>Test linku</h2>
+    <div class="test-box">
+      <textarea id="testIn" rows="2" placeholder="Wklej link (albo tekst z linkami)…" aria-label="Link do sprawdzenia" spellcheck="false"></textarea>
+      <div class="test-out" id="testOut" hidden>
+        <div class="test-orig" id="testOrig"></div>
+        <div class="test-arrow" aria-hidden="true">↓</div>
+        <div class="test-clean" id="testClean"></div>
+        <div class="test-meta">
+          <span class="msg" id="testMsg"></span>
+          <button type="button" class="btn small primary" id="testCopy">Kopiuj czysty</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-only section" id="sec-except">
+    <h2>Wyjątki</h2>
+    <div class="ch-hint">Na tych stronach ClearLink nic nie robi, a linki do nich nie są czyszczone (także w pasku adresu). Subdomeny są obejmowane automatycznie.</div>
+    <div class="add-row" style="margin-top:10px">
+      <input type="text" id="exAdd" placeholder="np. example.com" aria-label="Domena do wyjątków" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn primary" id="exAddBtn">Dodaj</button>
+    </div>
+    <div class="msg" id="exMsg"></div>
+    <div class="chips" id="exList"></div>
+  </div>
+
+  <div class="full-only section" id="sec-save">
+    <h2>Kopia i reset ustawień</h2>
+    <div class="btn-row">
+      <button type="button" class="btn" id="exportBtn">Eksportuj do pliku</button>
+      <button type="button" class="btn" id="importBtn">Importuj z pliku</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="msg" id="ioMsg"></div>
+
+    <div class="reset-box">
+      <div class="sub-title">Przywracanie ustawień domyślnych</div>
+      <div class="btn-row">
+        <button type="button" class="btn danger" id="resetBtn">Przywróć domyślne</button>
+        <button type="button" class="btn" id="resetCount">Wyzeruj licznik</button>
+      </div>
+      <div class="msg" id="resetMsg"></div>
+    </div>
+  </div>
+
+  </main>
+  </div>
+
+  <footer class="foot">
+    <button type="button" class="more-card" id="openFull2">
+      <span class="more-txt"><b>Więcej opcji w pełnych ustawieniach</b>
+        <small>Wyjątki, warianty Amazona, skracanie YouTube, kopia ustawień</small></span>
+      <span class="more-go">Otwórz →</span>
+    </button>
+    <div class="foot-links">
+      <a class="report-row" id="reportBug" href="https://github.com/Grayekk/clearlink/issues/new?template=bug_report.yml" target="_blank" rel="noopener" title="Otwiera formularz zgłoszenia na GitHubie z wpisaną wersją wtyczki i przeglądarki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg><span>Coś nie działa? Zgłoś problem</span></a>
+      <button type="button" class="upd-check" id="updCheck">Sprawdź aktualizacje</button>
+    </div>
+    <div class="lang-row" id="langRow">
+      <label for="uiLang"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.07 16zM8.02 8H5.07a7.99 7.99 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.02 8zM12 19.96A14.1 14.1 0 0 1 10.09 16h3.82A14.1 14.1 0 0 1 12 19.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38z"/></svg><span>Język</span></label>
+      <select id="uiLang" class="lang-sel" title="Język interfejsu wtyczki"></select>
+    </div>
+  </footer>
+
+  <script src="rules.js"></script>
+  <script src="clean.js"></script>
+  <script src="i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
