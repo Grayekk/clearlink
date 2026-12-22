@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { cleanUrl, cleanText, cleanUrlDetailed, cleanTextDetailed } = require('../clean.js');
 const { buildDnrRules } = require('../dnr.js');
+const { firefoxManifest } = require('../tools/build-firefox.js');
 
 const eq = (input, expected, settings) => assert.equal(cleanUrl(input, settings), expected);
 const same = (input, settings) => assert.equal(cleanUrl(input, settings), input);
@@ -223,4 +224,23 @@ test('DNR: chronione parametry nie trafiają do reguł ogólnych', () => {
     const names = r.action.redirect.transform.queryTransform.removeParams;
     for (const p of ['v', 't', 'q', 'list', 'page', 'token', 'code', 'id']) assert.ok(!names.includes(p), p);
   }
+});
+
+// ---------- wersja dla Firefoksa ----------
+test('Firefox: manifest ma stronę tła i ID, bez rzeczy tylko dla Chromium', () => {
+  const chromeManifest = require('../manifest.json');
+  const m = firefoxManifest(chromeManifest);
+  assert.equal(m.version, chromeManifest.version);
+  assert.equal(m.background.service_worker, undefined);
+  assert.equal(m.background.scripts.at(-1), 'background.js');
+  assert.ok(m.permissions.includes('clipboardWrite') && !m.permissions.includes('offscreen'));
+  assert.ok(m.browser_specific_settings.gecko.id);
+  // manifest dla Chromium zostaje nietknięty
+  assert.equal(chromeManifest.background.service_worker, 'background.js');
+  assert.ok(chromeManifest.permissions.includes('offscreen'));
+});
+test('Firefox: strona tła wczytuje te same pliki co service worker', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../background.js'), 'utf8');
+  const imported = src.match(/importScripts\(([^)]*)\)/)[1].match(/[\w.-]+\.js/g);
+  assert.deepEqual(firefoxManifest(require('../manifest.json')).background.scripts, [...imported, 'background.js']);
 });

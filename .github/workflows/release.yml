@@ -1,5 +1,5 @@
 # Gdy zmieni się wersja w manifest.json, automatycznie powstaje nowe wydanie (Release)
-# z gotową paczką .zip do zainstalowania w przeglądarce.
+# z gotowymi paczkami: .zip (Brave, Chrome, Edge) i .xpi (Firefox).
 name: Release
 
 on:
@@ -43,6 +43,9 @@ jobs:
         run: |
           zip -r "clearlink-v${{ steps.v.outputs.version }}.zip" \
             manifest.json *.js *.html *.css icons _locales
+          # Rozszerzenie .xpi, nie .zip: wtyczka w Chromium pobiera przy aktualizacji pierwszy plik .zip z wydania
+          node tools/build-firefox.js
+          (cd dist/firefox && zip -r "../../clearlink-firefox-v${{ steps.v.outputs.version }}.xpi" .)
 
       - name: Wyciągnij opis wersji z CHANGELOG.md
         if: steps.exists.outputs.skip == 'false'
@@ -68,5 +71,6 @@ jobs:
           if [ -f notes.md ]; then NOTES=(--notes-file notes.md); else NOTES=(--generate-notes); fi
           gh release create "v${{ steps.v.outputs.version }}" \
             "clearlink-v${{ steps.v.outputs.version }}.zip" \
+            "clearlink-firefox-v${{ steps.v.outputs.version }}.xpi" \
             --title "ClearLink v${{ steps.v.outputs.version }}" \
             "${NOTES[@]}"

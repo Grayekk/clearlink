@@ -1,6 +1,9 @@
-// ClearLink – service worker: reguły paska adresu, menu „Kopiuj czysty link”, licznik,
+// ClearLink – tło (service worker, a w Firefoksie strona tła): reguły paska adresu, menu „Kopiuj czysty link”, licznik,
 // sprawdzanie aktualizacji (GitHub Releases) i samo-przeładowanie wtyczki wgranej z folderu.
-importScripts('rules.js', 'clean.js', 'dnr.js');
+// W Firefoksie te pliki wczytuje manifest (background.scripts) – patrz tools/build-firefox.js.
+if (typeof importScripts === 'function') importScripts('rules.js', 'clean.js', 'dnr.js');
+
+const IS_FIREFOX = chrome.runtime.getURL('').startsWith('moz-extension:');
 
 const DEFAULTS = {
   enabled: true,
@@ -84,7 +87,12 @@ function setupMenus() {
 }
 
 // Zapis do schowka w tle wymaga dokumentu offscreen (service worker nie ma dostępu do schowka).
-async function copyViaOffscreen(text) {
+// Firefox nie zna offscreen, ale jego strona tła zapisuje do schowka sama (uprawnienie clipboardWrite).
+async function copyFromBackground(text) {
+  if (!chrome.offscreen) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
   const url = chrome.runtime.getURL('offscreen.html');
   const has = chrome.runtime.getContexts
     ? (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'], documentUrls: [url] })).length > 0
@@ -108,7 +116,7 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
   const s = await getSettings();
   // świadome polecenie użytkownika: czyścimy także przy wyłączonej wtyczce i na stronach z wyjątków
   const r = ClearLink.cleanUrlDetailed(raw, { ...s, enabled: true, exceptions: [] });
-  const ok = await copyViaOffscreen(r.url).catch(() => false);
+  const ok = await copyFromBackground(r.url).catch(() => false);
   if (ok && r.changed) addCount(1);
 });
 
@@ -145,7 +153,8 @@ async function checkUpdate(force) {
     const r = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const rel = await r.json();
-    const zip = (rel.assets || []).find((a) => /\.zip$/i.test(a.name));
+    // .zip jest dla Chromium; w Firefoksie prowadzimy na stronę wydania (kliknięcie .xpi od razu próbuje go zainstalować)
+    const zip = !IS_FIREFOX && (rel.assets || []).find((a) => /\.zip$/i.test(a.name));
     await chrome.storage.local.set({
       clUpdateAt: Date.now(),
       clUpdateErr: false,

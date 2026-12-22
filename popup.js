@@ -13,6 +13,7 @@ const DEFAULTS = {
 };
 const TOGGLES = ['enabled', 'copyClean', 'shareClean', 'addressBar', 'pageLinks', 'referrals', 'amazonVariants', 'ytShorten'];
 const $ = (id) => document.getElementById(id);
+const IS_FIREFOX = location.protocol === 'moz-extension:';
 const T = (s) => (window.CL_I18N ? CL_I18N.t(s) : s);
 
 // język interfejsu: najpierw z pamięci podręcznej (bez mrugania), potem z ustawień
@@ -561,8 +562,9 @@ if (isFull) {
   const brands = ua && ua.brands ? ua.brands.filter((b) => !/Not.?A.?Brand|Chromium/i.test(b.brand)) : [];
   const brand = brands.length ? brands.map((b) => b.brand + ' ' + b.version).join(', ') : '';
   const chromeVer = (navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '';
+  const firefoxVer = (navigator.userAgent.match(/Firefox\/([\d.]+)/) || [])[1] || '';
   const os = (ua && ua.platform) || navigator.platform || '';
-  const browser = [brand || (navigator.brave ? 'Brave' : ''), chromeVer && 'Chromium ' + chromeVer, os].filter(Boolean).join(' / ');
+  const browser = [brand || (navigator.brave ? 'Brave' : ''), chromeVer && 'Chromium ' + chromeVer, firefoxVer && 'Firefox ' + firefoxVer, os].filter(Boolean).join(' / ');
   const build = () => {
     const p = new URLSearchParams({
       template: 'bug_report.yml',
@@ -617,6 +619,11 @@ if (isFull) {
       res(r);
     });
   });
+  if (IS_FIREFOX) {
+    // Firefox nie pozwala wtyczce otworzyć about:addons, a paczki nie podmienia się w folderze
+    $('updExt').hidden = true;
+    $('updHelp').textContent = T('Na stronie wydania pobierz plik dla Firefoksa (.xpi) i zainstaluj go w miejsce poprzedniej wersji.');
+  }
   $('updExt').addEventListener('click', () => {
     chrome.tabs.create({ url: 'chrome://extensions/?id=' + chrome.runtime.id });
   });

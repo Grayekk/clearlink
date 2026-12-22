@@ -10,6 +10,11 @@ Wszystkie ważniejsze zmiany w ClearLink. Format oparty na [Keep a Changelog](ht
 
 ## [Nieopublikowane]
 
+## [1.2] – 2026-12-22
+
+### Dodano
+- **Firefox (128 i nowsze):** ClearLink działa też w Firefoksie, ze wszystkimi funkcjami. Do wydania dołączana jest osobna paczka `clearlink-firefox-vX.Y.xpi`.
+
 ## [1.1] – 2026-12-03
 
 ### Naprawiono
@@ -36,6 +41,7 @@ Pierwsza wersja.
 - **„Coś nie działa? Zgłoś problem”** – formularz na GitHubie z wpisaną wersją, przeglądarką i linkiem z pola testowego.
 - Testy funkcji czyszczącej (`node --test`).
 
-[Nieopublikowane]: https://github.com/Grayekk/clearlink/compare/v1.1...HEAD
+[Nieopublikowane]: https://github.com/Grayekk/clearlink/compare/v1.2...HEAD
+[1.2]: https://github.com/Grayekk/clearlink/compare/v1.1...v1.2
 [1.1]: https://github.com/Grayekk/clearlink/compare/v1.0...v1.1
 [1.0]: https://github.com/Grayekk/clearlink/releases/tag/v1.0
